@@ -39,15 +39,15 @@ module tb_riscv_top;
     reg [31:0] ref_mem  [0:15];   // reference model data memory (64 bytes)
 
     // execute one ALU op in the reference model
-    function [31:0] alu_ref(input [2:0] f3, input sub_sra, input [31:0] a, input [31:0] b);
+    function [31:0] alu_ref(input [2:0] f3, input funct7_bit5, input [31:0] a, input [31:0] b);
         begin
             case (f3)
-                3'b000: alu_ref = sub_sra ? a - b : a + b;
+                3'b000: alu_ref = funct7_bit5 ? a - b : a + b;
                 3'b001: alu_ref = a << b[4:0];
                 3'b010: alu_ref = ($signed(a) < $signed(b)) ? 32'd1 : 32'd0;
                 3'b011: alu_ref = (a < b) ? 32'd1 : 32'd0;
                 3'b100: alu_ref = a ^ b;
-                3'b101: if (sub_sra) alu_ref = $signed(a) >>> b[4:0];
+                3'b101: if (funct7_bit5) alu_ref = $signed(a) >>> b[4:0];
                         else         alu_ref = a >> b[4:0];
                 3'b110: alu_ref = a | b;
                 3'b111: alu_ref = a & b;
@@ -69,11 +69,11 @@ module tb_riscv_top;
 
             // ---- random starting registers and memory (same in DUT and model) ----
             ref_regs[0] = 0;
-            for (k = 1; k < 32; k = k + 1) begin
+            for (k = 1; k < 32; k = k + 1) begin // regfile can hold 32 values at a time 
                 v = $random(seed);
                 dut.rf.regs[k] = v;  ref_regs[k] = v;
             end
-            for (k = 0; k < 16; k = k + 1) begin
+            for (k = 0; k < 16; k = k + 1) begin // data memory is big storage for data 
                 v = $random(seed);
                 dut.dmem.mem[k] = v; ref_mem[k] = v;
             end
