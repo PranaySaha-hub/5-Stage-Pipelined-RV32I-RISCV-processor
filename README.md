@@ -5,7 +5,7 @@ A 5-stage pipelined RISC-V processor written in Verilog. It supports all 37 RV32
 This is the pipelined version of my [single-cycle RV32I processor](https://github.com/PranaySaha-hub/RV32I-Single-Cycle-Processor).
  
 ## Pipeline Datapath
- ![image alt](https://github.com/PranaySaha-hub/5-Stage-Pipelined-RV32I-RISCV-processor/blob/38694ec66f72d88bc40f47e323a6b3fb98f42cbc/pipeline_datapath.png)
+ ![image alt](https://github.com/PranaySaha-hub/5-Stage-Pipelined-RV32I-RISCV-processor/blob/4858bc7aeff81800394b82ce8412888429095b52/pipeline_datapath.png)
 
 ## Pipeline
 | Stage | What happens | Modules |
