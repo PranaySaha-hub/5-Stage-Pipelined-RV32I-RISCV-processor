@@ -20,12 +20,13 @@ The control unit decodes each instruction once in ID. Its signals travel down th
  
 ## Hazard handling
  
-| Hazard | Solution | Cost |
-| --- | --- | --- |
-| Result needed by the next 1 or 2 instructions | Forwarding from MEM and WB into the ALU inputs (`forwarding_unit.v`) | 0 cycles |
-| Register read in the same cycle it is written | Register file writes on the falling clock edge | 0 cycles |
-| Load followed by an instruction that uses its result | Stall IF and ID for one cycle and insert a bubble (`stalling_unit.v`) | 1 cycle |
-| Taken branch, `jal` or `jalr` | Resolved in EX; the 2 wrong-path instructions are flushed (`control_hazard_unit.v`) | 2 cycles |
+| Hazard | Solution | Cost | Without it |
+| --- | --- | --- | --- |
+| Result needed by the next 1 or 2 instructions | Forwarding from MEM and WB into the ALU inputs (`forwarding_unit.v`) | 0 cycles | Stall until the value is written back: 2 cycles (next instruction), 1 cycle (2 instructions later) |
+| Register read in the same cycle it is written | Register file writes on the falling clock edge | 0 cycles | 1 stall cycle |
+| Load followed by an instruction that uses its result (except as store data) | Stall IF and ID for one cycle and insert a bubble (`stalling_unit.v`) | 1 cycle | Wrong result: the old register value is used |
+| Load followed by a store of the loaded value | Forward the loaded value from WB to the data memory write input in MEM | 0 cycles | 1 stall cycle |
+| Taken branch, `jal` or `jalr` | Resolved in EX; the 2 wrong-path instructions are flushed (`control_hazard_unit.v`) | 2 cycles | Wrong result: the 2 wrong-path instructions run |
  
 `hazard_unit.v` combines the three units. A few design details:
  
