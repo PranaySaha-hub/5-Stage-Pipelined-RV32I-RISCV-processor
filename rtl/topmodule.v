@@ -8,6 +8,7 @@ module riscv_top(
     // hazard signals
     wire StallF, StallD, FlushD, FlushE, PCSrcE;
     wire [1:0] ForwardAE, ForwardBE;
+    wire ForwardM;
 
     // ---- IF ----
     wire [31:0] PCF, PCplus4F, instrF;
@@ -75,18 +76,18 @@ module riscv_top(
     wire BRE;
 
     // from MEM stage
-    wire RegWriteM;
-    wire [4:0] rdM;
+    wire RegWriteM, MemWriteM;
+    wire [4:0] rdM, rs2M;
     wire [31:0] ResultM;
 
-    hazard_unit hzd (.rs1D(rs1D), .rs2D(rs2D),
+    hazard_unit hzd (.rs1D(rs1D), .rs2D(rs2D), .MemWriteD(MemWriteD),
         .rs1E(rs1E), .rs2E(rs2E), .rdE(rdE), .WBselE(WBselE),
         .BranchE(BranchE), .BRE(BRE), .JumpE(JumpE), .JalrE(JalrE),
         .S1valE(S1valE), .S2valE(S2valE),
-        .rdM(rdM), .RegWriteM(RegWriteM), .ResultM(ResultM),
+        .rdM(rdM), .rs2M(rs2M), .RegWriteM(RegWriteM), .MemWriteM(MemWriteM), .ResultM(ResultM),
         .rdW(rdW), .RegWriteW(RegWriteW), .ResultW(ResultW),
         .StallF(StallF), .StallD(StallD), .FlushD(FlushD), .FlushE(FlushE),
-        .PCSrcE(PCSrcE), .ForwardAE(ForwardAE), .ForwardBE(ForwardBE),
+        .PCSrcE(PCSrcE), .ForwardAE(ForwardAE), .ForwardBE(ForwardBE), .ForwardM(ForwardM),
         .SrcAE(SrcAE), .WriteDataE(WriteDataE));
 
     ALUsrc asrc (.S2val(WriteDataE), .imm(immE), .sel(ALUsrcE), .out(SrcBE));
@@ -99,22 +100,24 @@ module riscv_top(
     // EX/MEM
     wire [31:0] PCplus4M, PCimmM, ALU_outM, WriteDataM;
     wire [2:0] fct3M;
-    wire MemWriteM;
     wire [1:0] WBselM;
 
     // store data is the forwarded rs2 (WriteDataE) not S2valE
     exmem exmem_r (.clk(clk), .rst(rst),
         .PCplus4_in(PCplus4E), .PCimm_in(PCimmE), .ALU_out_in(ALU_outE),
-        .S2val_in(WriteDataE), .rd_in(rdE), .fct3_in(fct3E),
+        .S2val_in(WriteDataE), .rd_in(rdE), .rs2_in(rs2E), .fct3_in(fct3E),
         .MemWrite_in(MemWriteE), .RegWrite_in(RegWriteE), .WBsel_in(WBselE),
         .PCplus4(PCplus4M), .PCimm(PCimmM), .ALU_out(ALU_outM),
-        .S2val(WriteDataM), .rd(rdM), .fct3(fct3M),
+        .S2val(WriteDataM), .rd(rdM), .rs2(rs2M), .fct3(fct3M),
         .MemWrite(MemWriteM), .RegWrite(RegWriteM), .WBsel(WBselM));
 
     // ---- MEM ----
-    wire [31:0] Mem_outM;
+    wire [31:0] Mem_outM, StoreDataM;
 
-    datamem dmem (.clk(clk), .addr(ALU_outM), .we(MemWriteM), .In(WriteDataM),
+    // lw then sw of same reg: loaded value is in wb now, use that
+    assign StoreDataM = ForwardM ? ResultW : WriteDataM;
+
+    datamem dmem (.clk(clk), .addr(ALU_outM), .we(MemWriteM), .In(StoreDataM),
         .fct3(fct3M), .out(Mem_outM));
 
     // value to forward from mem stage. loads not included, stall handles them

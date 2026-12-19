@@ -2,6 +2,7 @@
 // testbench for pipelined riscv
 // part 1 - directed test with known answers
 // part 2 - random tests checked against a reference model
+// seed can be changed with +seed=<number>
 module tb_riscv_top;
 
     reg clk = 0;

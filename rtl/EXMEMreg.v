@@ -10,6 +10,7 @@ module exmem (
     input  [31:0] ALU_out_in,
     input  [31:0] S2val_in,
     input  [4:0]  rd_in,
+    input  [4:0]  rs2_in,
     input  [2:0]  fct3_in,
     input         MemWrite_in,
     input         RegWrite_in,
@@ -20,6 +21,7 @@ module exmem (
     output reg [31:0] ALU_out,
     output reg [31:0] S2val,
     output reg [4:0]  rd,
+    output reg [4:0]  rs2,
     output reg [2:0]  fct3,
     output reg        MemWrite,
     output reg        RegWrite,
@@ -33,7 +35,8 @@ module exmem (
             ALU_out  <= 32'b0;
             S2val    <= 32'b0;
             rd       <= 5'b0;
-            fct3     <= 3'b0;
+            rs2      <= 5'b0;
+            fct3    <= 3'b0;
             MemWrite <= 1'b0;
             RegWrite <= 1'b0;
             WBsel    <= 2'b0;
@@ -43,7 +46,8 @@ module exmem (
             ALU_out  <= ALU_out_in;
             S2val    <= S2val_in;
             rd       <= rd_in;
-            fct3     <= fct3_in;
+            rs2      <= rs2_in;
+            fct3    <= fct3_in;
             MemWrite <= MemWrite_in;
             RegWrite <= RegWrite_in;
             WBsel    <= WBsel_in;

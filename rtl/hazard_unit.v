@@ -4,6 +4,7 @@ module hazard_unit (
     // decode
     input wire [4:0] rs1D,
     input wire [4:0] rs2D,
+    input wire MemWriteD,
 
     // execute
     input wire [4:0] rs1E,
@@ -19,7 +20,9 @@ module hazard_unit (
 
     // memory
     input wire [4:0] rdM,
+    input wire [4:0] rs2M,
     input wire RegWriteM,
+    input wire MemWriteM,
     input wire [31:0] ResultM,
 
     // writeback
@@ -35,6 +38,7 @@ module hazard_unit (
 
     output wire [1:0] ForwardAE,
     output wire [1:0] ForwardBE,
+    output wire ForwardM, // 1 = store data in mem comes from ResultW
     output wire [31:0] SrcAE, // to alu A
     output wire [31:0] WriteDataE // to ALUsrc mux and store data
 );
@@ -46,10 +50,11 @@ module hazard_unit (
         .RegWriteM(RegWriteM), .RegWriteW(RegWriteW),
         .ResultM(ResultM), .ResultW(ResultW),
         .Ain(S1valE), .Bin(S2valE),
+        .Rs2M(rs2M), .MemWriteM(MemWriteM),
         .ForwardAE(ForwardAE), .ForwardBE(ForwardBE),
-        .Aout(SrcAE), .Bout(WriteDataE));
+        .Aout(SrcAE), .Bout(WriteDataE), .ForwardM(ForwardM));
 
-    stalling stl (.rs1D(rs1D), .rs2D(rs2D), .rdE(rdE), .WBselE(WBselE),
+    stalling stl (.rs1D(rs1D), .rs2D(rs2D), .rdE(rdE), .WBselE(WBselE), .MemWriteD(MemWriteD),
         .StallF(lwStallF), .StallD(lwStallD), .FlushE(lwFlushE));
 
     controlhazard chz (.BranchE(BranchE), .BRE(BRE), .JumpE(JumpE), .JalrE(JalrE),
