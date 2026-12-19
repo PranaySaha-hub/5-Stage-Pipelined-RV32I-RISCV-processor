@@ -5,6 +5,6 @@ module instrmem(
 );
     reg [31:0] mem [0:1023]; 
 
-    initial $readmemh("prog.hex",mem);
+    
     assign instr=mem[addr[31:2]];
 endmodule
