@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // ID/EX pipeline register
 // Captures decoded operands, immediate, instruction fields, and controls.
-// Reset and flush inject a bubble by clearing the control signals.
+// flush inject a bubble by clearing the control signals.
 module idex (
     input         clk,
     input         rst,
