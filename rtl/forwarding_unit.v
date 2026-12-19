@@ -10,10 +10,14 @@ module forwarding(
     input wire [31:0] ResultW, // final wb value
     input wire [31:0] Ain, // S1val from idex
     input wire [31:0] Bin, // S2val from idex
+    input wire [4:0] Rs2M, // rs2 of store in mem stage
+    input wire MemWriteM,
+
     output reg [1:0] ForwardAE,
     output reg [1:0] ForwardBE,
     output reg [31:0] Aout,
-    output reg [31:0] Bout
+    output reg [31:0] Bout,
+    output reg ForwardM // store in mem needs data from load in wb
 );
     // mem stage gets priority since its the newer value
     always @(*) begin
@@ -26,12 +30,17 @@ module forwarding(
     end
 
     always @(*) begin
+        
         if(RegWriteM && (RdM!=5'd0) && (Rs2E==RdM))
             ForwardBE=2'b10;
         else if(RegWriteW && (RdW!=5'd0) && (Rs2E==RdW))
             ForwardBE=2'b01;
         else
             ForwardBE=2'b00;
+    end
+
+    always @(*) begin 
+        ForwardM=MemWriteM & RegWriteW & (RdW!=5'd0) & (RdW==Rs2M);
     end
 
     always @(*) begin
