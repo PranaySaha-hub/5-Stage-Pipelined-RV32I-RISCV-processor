@@ -1,0 +1,4 @@
+sim
+sim_tests
+*.vvp
+tests/random/
