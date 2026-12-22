@@ -81,9 +81,25 @@ python gen_random.py 200
 python run_tests.py
 ```
 
+## FPGA results
+
+Synthesized and implemented in Vivado for an Artix-7 xc7a100t, with a 10 ns (100 MHz) clock constraint, compared with my single-cycle version.
+
+| | Single-cycle | 5-stage pipeline |
+| --- | --- | --- |
+| LUTs | 715 | 901 |
+| Flip-flops | 31 | 571 |
+| LUTs used as memory | 172 | 172 |
+| Worst slack at 10 ns | −1.397 ns (fails) | +0.299 ns (meets) |
+| Approx. Fmax | ~88 MHz | ~103 MHz |
+
+- Most of the extra flip-flops are the four pipeline registers (539 bits).
+- The register file and data memory are built from LUT RAM in both designs.
+- The instruction memory is a ROM loaded with the same test program, so the numbers depend slightly on that program.
+- For synthesis, `riscv_top` needs an output port, or Vivado removes the whole design. I added `output wire [31:0] wb_out` (the write-back value) for these runs.
+
 ## Future work
  
-- [ ] FPGA synthesis: Fmax, LUTs and flip-flops, compared with the single-cycle version
 - [ ] Branch prediction to reduce the 2-cycle branch penalty
 - [ ] CSRs, traps and `ecall`
  
